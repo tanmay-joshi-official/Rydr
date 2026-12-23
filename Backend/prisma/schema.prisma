@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  DRIVER
+  ADMIN
+}
+
+enum RideStatus {
+  REQUESTED
+  ACCEPTED
+  DRIVER_ARRIVING
+  STARTED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String               @id @default(uuid()) @db.Uuid
+  name         String
+  email        String               @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  ridesAsCustomer Ride[]            @relation("CustomerRides")
+  ridesAsDriver   Ride[]            @relation("DriverRides")
+  statusChanges   RideStatusHistory[] @relation("StatusChangedBy")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Ride {
+  id               String               @id @default(uuid()) @db.Uuid
+  customerId       String               @db.Uuid
+  driverId         String?              @db.Uuid
+  pickup           String
+  destination      String
+  estimatedDistance Decimal             @db.Decimal(10, 2)
+  estimatedFare    Decimal              @db.Decimal(10, 2)
+  status           RideStatus           @default(REQUESTED)
+  requestedAt      DateTime
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  customer         User                 @relation("CustomerRides", fields: [customerId], references: [id])
+  driver           User?                @relation("DriverRides", fields: [driverId], references: [id])
+  statusHistory    RideStatusHistory[]
+
+  @@index([status])
+  @@index([customerId])
+  @@index([driverId])
+  @@index([requestedAt])
+  @@index([status, requestedAt])
+  @@map("rides")
+}
+
+model RideStatusHistory {
+  id             String      @id @default(uuid()) @db.Uuid
+  rideId         String      @db.Uuid
+  previousStatus RideStatus?
+  newStatus      RideStatus
+  changedById    String      @db.Uuid
+  timestamp      DateTime    @default(now())
+  ride           Ride        @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  changedBy      User        @relation("StatusChangedBy", fields: [changedById], references: [id])
+
+  @@index([rideId, timestamp])
+  @@index([changedById])
+  @@map("ride_status_history")
+}
