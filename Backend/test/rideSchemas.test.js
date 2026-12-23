@@ -4,6 +4,7 @@ import {
   createRideSchema,
   idempotencyKeySchema,
   rideIdSchema,
+  updateRideStatusSchema,
 } from "../src/schemas/rideSchemas.js";
 
 test("accepts a valid customer booking", () => {
@@ -38,4 +39,12 @@ test("accepts a valid UUID booking ID", () => {
 
 test("accepts a valid idempotency key", () => {
   assert.equal(idempotencyKeySchema.safeParse("booking-123456789").success, true);
+});
+
+test("accepts a valid driver status update", () => {
+  assert.equal(updateRideStatusSchema.safeParse({ status: "STARTED" }).success, true);
+});
+
+test("rejects an unsupported driver status update", () => {
+  assert.equal(updateRideStatusSchema.safeParse({ status: "REQUESTED" }).success, false);
 });

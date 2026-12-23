@@ -20,3 +20,6 @@ The frontend expects the backend at `NEXT_PUBLIC_API_URL` (default `http://local
 - `/customer/rides/:id` shows current status, assigned driver, fare, details, status history, and cancellation controls.
 - The detail page polls every 10 seconds until a ride is completed or cancelled.
 - Duplicate form submits are blocked in the UI, and retries reuse an idempotency key.
+- `/driver` shows available requested rides and assigned rides.
+- Drivers can accept one available ride and advance it through `DRIVER_ARRIVING`, `STARTED`, and `COMPLETED`.
+- Driver actions display loading, success, error, and empty states.

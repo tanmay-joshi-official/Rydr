@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   calculateFare,
+  canTransitionRide,
   canCancelRide,
   estimateDistance,
   isRideOwnedByCustomer,
@@ -34,4 +35,13 @@ test("rejects cancellation after the ride starts", () => {
 test("allows a customer to access only their own ride", () => {
   assert.equal(isRideOwnedByCustomer({ customerId: "customer-1" }, "customer-1"), true);
   assert.equal(isRideOwnedByCustomer({ customerId: "customer-2" }, "customer-1"), false);
+});
+
+test("allows only the supported driver lifecycle transitions", () => {
+  assert.equal(canTransitionRide("REQUESTED", "ACCEPTED"), true);
+  assert.equal(canTransitionRide("ACCEPTED", "DRIVER_ARRIVING"), true);
+  assert.equal(canTransitionRide("DRIVER_ARRIVING", "STARTED"), true);
+  assert.equal(canTransitionRide("STARTED", "COMPLETED"), true);
+  assert.equal(canTransitionRide("ACCEPTED", "COMPLETED"), false);
+  assert.equal(canTransitionRide("COMPLETED", "CANCELLED"), false);
 });

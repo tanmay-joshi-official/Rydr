@@ -24,3 +24,11 @@ export const idempotencyKeySchema = z
   .min(16)
   .max(128)
   .regex(/^[A-Za-z0-9_-]+$/);
+
+export const updateRideStatusSchema = z.object({
+  status: z.enum([
+    "DRIVER_ARRIVING",
+    "STARTED",
+    "COMPLETED",
+  ]),
+});

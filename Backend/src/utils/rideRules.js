@@ -23,3 +23,16 @@ export function canCancelRide(status) {
 export function isRideOwnedByCustomer(ride, customerId) {
   return Boolean(ride && ride.customerId === customerId);
 }
+
+export const ALLOWED_RIDE_TRANSITIONS = {
+  REQUESTED: ["ACCEPTED"],
+  ACCEPTED: ["DRIVER_ARRIVING"],
+  DRIVER_ARRIVING: ["STARTED"],
+  STARTED: ["COMPLETED"],
+  COMPLETED: [],
+  CANCELLED: [],
+};
+
+export function canTransitionRide(fromStatus, toStatus) {
+  return ALLOWED_RIDE_TRANSITIONS[fromStatus]?.includes(toStatus) ?? false;
+}

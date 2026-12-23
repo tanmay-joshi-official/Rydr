@@ -62,6 +62,17 @@ All endpoints require `Authorization: Bearer <jwt>` and a `CUSTOMER` role.
 
 The backend generates the UUID booking ID, creation timestamp, initial `REQUESTED` status, mock estimated distance, and fare (`50 + distance * 12`). It writes an initial history record and records cancellation as a status change.
 
+### Driver ride endpoints
+
+All endpoints require `Authorization: Bearer <jwt>` and a `DRIVER` role.
+
+- `GET /api/rides/available` lists `REQUESTED` rides not yet assigned.
+- `POST /api/rides/:id/accept` atomically assigns the ride to the driver and changes it to `ACCEPTED`.
+- `GET /api/rides/assigned` lists rides assigned to the signed-in driver.
+- `PATCH /api/rides/:id/status` updates the status. The body is `{ "status": "DRIVER_ARRIVING" | "STARTED" | "COMPLETED" }`.
+
+Acceptance uses a conditional `updateMany` so concurrent drivers can only assign one ride. Status updates are also conditional on the current status and assigned driver. Every successful change writes a history record.
+
 ## Tests
 
-Run `npm test` for validation, fare, cancellation-rule, and ownership tests.
+Run `npm test` for validation, fare, cancellation-rule, ownership, and lifecycle tests.
