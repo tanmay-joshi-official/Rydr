@@ -77,9 +77,9 @@ async function findRideForCustomer(id, customerId) {
   return ride;
 }
 
-export async function createRide(customerId, input, idempotencyKey) {
+export async function createRide(customerId, input, idempotencyKey, database = prisma) {
   if (idempotencyKey) {
-    const existing = await prisma.ride.findUnique({
+    const existing = await database.ride.findUnique({
       where: { idempotencyKey },
     });
 
@@ -95,7 +95,7 @@ export async function createRide(customerId, input, idempotencyKey) {
   const fare = calculateFare(distance);
 
   try {
-    const ride = await prisma.$transaction(async (transaction) => {
+    const ride = await database.$transaction(async (transaction) => {
       const createdRide = await transaction.ride.create({
         data: {
           customerId,
@@ -129,7 +129,7 @@ export async function createRide(customerId, input, idempotencyKey) {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      const existing = await prisma.ride.findUnique({
+      const existing = await database.ride.findUnique({
         where: { idempotencyKey },
       });
 
@@ -259,8 +259,8 @@ export async function listAssignedRides(driverId) {
   return rides.map(serializeRide);
 }
 
-export async function acceptRide(id, driverId) {
-  const ride = await prisma.$transaction(async (transaction) => {
+export async function acceptRide(id, driverId, database = prisma) {
+  const ride = await database.$transaction(async (transaction) => {
     const updated = await transaction.ride.updateMany({
       where: {
         id,

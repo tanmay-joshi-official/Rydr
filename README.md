@@ -1,44 +1,291 @@
-# Rydr
+# Rydr - Mini Fleet Booking and Tracking Platform
 
-Mini fleet booking and tracking platform foundation.
+Rydr is a full-stack mini fleet platform built for the assignment core scope. Customers create and track ride requests, drivers accept and advance rides, and administrators monitor filtered operational data.
 
-## Stack
+## Technology stack
 
-- Frontend: Next.js App Router, React, JavaScript
+- Frontend: Next.js App Router, React, JavaScript, CSS
 - Backend: Node.js, Express, JavaScript
-- Database: PostgreSQL on Supabase via Prisma
-- Authentication: email/password with bcrypt and JWT
+- Database: PostgreSQL on Supabase through Prisma
+- Authentication: bcrypt password hashes and signed JWTs
+- Validation: Zod
+- Testing: Node.js built-in test runner
+- Deployment: Docker and Docker Compose
 
 ## Project structure
 
-- `Frontend/`: role-aware Next.js shell and authentication flow
-- `Backend/`: Express API, Prisma models, migration, seed data, and auth guards
+```text
+Rydr/
+├── Backend/
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   ├── migrations/
+│   │   └── seed.js
+│   ├── src/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── utils/
+│   └── test/
+├── Frontend/
+│   └── src/
+│       ├── app/
+│       ├── components/
+│       ├── context/
+│       └── lib/
+└── docker-compose.yml
+```
 
 ## Architecture
 
 ```text
+Browser
+  |
+  | Login, booking, driver, admin requests
+  v
 Next.js frontend
-      |
-      | HTTP + JWT
-      v
+  |
+  | HTTP + Bearer JWT
+  v
 Express API
-      |
-      | validation, auth, services
-      v
+  |
+  | Authentication, role guards, validation,
+  | services, lifecycle rules
+  v
 Prisma data access
-      |
-      v
+  |
+  v
 PostgreSQL on Supabase
 ```
 
+The frontend stores the JWT in browser local storage for this assignment. The backend verifies the JWT and role on every protected request.
+
+## Environment variables
+
+### Backend (`Backend/.env`)
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Supabase runtime connection. Use the transaction pooler on port 6543 if available. |
+| `DIRECT_DATABASE_URL` | Migration connection. Use the Supabase session pooler on port 5432. |
+| `JWT_SECRET` | Secret of at least 32 characters used to sign JWTs. |
+| `JWT_EXPIRES_IN` | JWT lifetime, for example `1h`. |
+| `PORT` | API port. Default: `4000`. |
+| `CORS_ORIGIN` | Allowed frontend origin, for example `http://localhost:3000`. |
+
+### Frontend (`Frontend/.env.local`)
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | API base URL, for example `http://localhost:4000/api`. |
+
+Never commit real credentials or secret keys.
+
 ## Local setup
 
-1. Create a Supabase PostgreSQL database.
-2. In `Backend/`, copy `.env.example` to `.env`, set `DATABASE_URL`, `DIRECT_DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGIN`.
-3. Run `npm install`, `npm run prisma:generate`, `npm run prisma:deploy`, and `npm run prisma:seed`.
-4. Start the backend with `npm run dev`.
-5. In `Frontend/`, copy `.env.example` to `.env.local`, run `npm install`, and run `npm run dev`.
+### 1. Create the Supabase database
 
-## Customer, driver, and admin flow scope
+Create a PostgreSQL project in Supabase. Copy the database connection details.
 
-This phase includes customer booking creation, my-bookings list, booking detail, customer ownership checks, pre-start cancellation, status history, safe duplicate-submit handling, driver available/assigned ride lists, atomic ride acceptance, lifecycle-only status updates, admin metrics, booking filters, and an admin dashboard table.
+- `DATABASE_URL`: runtime URL, normally the transaction pooler.
+- `DIRECT_DATABASE_URL`: migration URL, normally the session pooler on port 5432.
+
+The project migrations create the PostgreSQL enums, tables, foreign keys, and indexes programmatically. Do not create tables manually in Supabase.
+
+### 2. Configure and start the backend
+
+```powershell
+cd Backend
+Copy-Item .env.example .env
+npm install
+npm run prisma:generate
+npm run prisma:deploy
+npm run prisma:seed
+npm run dev
+```
+
+The API runs at `http://localhost:4000`.
+
+### 3. Configure and start the frontend
+
+In a second terminal:
+
+```powershell
+cd Frontend
+Copy-Item .env.example .env.local
+npm install
+npm run dev
+```
+
+The frontend runs at `http://localhost:3000`.
+
+## Docker deployment
+
+The repository includes Dockerfiles and a Compose file. Configure `Backend/.env`, then run:
+
+```powershell
+docker compose up --build
+```
+
+The backend container runs migrations before starting. The frontend container uses a standalone Next.js build. The browser-facing API URL is `http://localhost:4000/api` in the Compose configuration.
+
+For a hosted deployment, set the frontend build argument to the public API URL and configure `CORS_ORIGIN` to the public frontend origin.
+
+## Test credentials
+
+The seed command creates these accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Customer | `customer@rydr.local` | `Customer123!` |
+| Driver | `driver@rydr.local` | `Driver123!` |
+| Admin | `admin@rydr.local` | `Admin123!` |
+
+The login page also provides clickable demo-account cards.
+
+## Tests
+
+Run:
+
+```powershell
+cd Backend
+npm test
+```
+
+The test suite covers:
+
+- Valid and invalid booking validation
+- Booking creation and initial history
+- Role restrictions
+- Customer ownership/access control
+- Duplicate acceptance prevention
+- Supported and invalid lifecycle transitions
+- Pre-start cancellation rules
+- Completed-ride revenue calculation
+
+## API documentation
+
+All protected endpoints require `Authorization: Bearer <jwt>`.
+
+### Authentication
+
+`POST /api/auth/login`
+
+Request:
+
+```json
+{
+  "email": "customer@rydr.local",
+  "password": "Customer123!"
+}
+```
+
+Response:
+
+```json
+{
+  "token": "<jwt>",
+  "user": {
+    "id": "<uuid>",
+    "name": "Demo Customer",
+    "email": "customer@rydr.local",
+    "role": "CUSTOMER"
+  }
+}
+```
+
+### Customer APIs
+
+- `POST /api/rides`: create a booking. Body: `pickup`, `destination`, ISO `requestedAt`, optional `notes`. Optional `Idempotency-Key` header.
+- `GET /api/rides`: list the signed-in customer's bookings.
+- `GET /api/rides/:id`: get an owned booking, assigned driver, and status history.
+- `POST /api/rides/:id/cancel`: cancel before the ride starts.
+
+### Driver APIs
+
+- `GET /api/rides/available`: list `REQUESTED` rides.
+- `POST /api/rides/:id/accept`: atomically accept a requested ride.
+- `GET /api/rides/assigned`: list assigned rides.
+- `PATCH /api/rides/:id/status`: body `{ "status": "DRIVER_ARRIVING" | "STARTED" | "COMPLETED" }`.
+
+### Admin APIs
+
+- `GET /api/admin/metrics`: metrics and filtered rides.
+- Optional query parameters: `status`, `driverId`, `customerId`, `date` (`YYYY-MM-DD`).
+
+### Error responses
+
+Errors use:
+
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Readable message",
+    "details": {}
+  }
+}
+```
+
+Typical statuses:
+
+- `400`: validation failure
+- `401`: missing, invalid, or expired token
+- `403`: role not allowed
+- `404`: booking or route not found
+- `409`: duplicate acceptance, invalid transition, or cancellation conflict
+- `500`: unexpected server error
+
+## Database design and indexes
+
+Prisma models:
+
+- `User`: ID, name, email, password hash, role
+- `Ride`: customer, optional driver, route, distance/fare, status, requested time, timestamps, notes, idempotency key
+- `RideStatusHistory`: ride, previous/new status, changed-by user, timestamp
+
+Indexes support:
+
+- User role filtering
+- Ride status and requested-time queries
+- Customer and driver ride lookup
+- Status-history lookup by ride and timestamp
+- Unique email and idempotency key enforcement
+
+Duplicate acceptance is prevented by a conditional transaction update requiring `status = REQUESTED` and `driverId = null`. Status updates are conditional on the existing status and assigned driver.
+
+## Assumptions
+
+- Estimated distance is deterministic mock data derived from pickup/destination text.
+- Fare is `50 + estimated distance * 12` in INR.
+- Requested pickup time is supplied by the customer and stored as an ISO date.
+- JWTs are stored in browser local storage for this assignment.
+- Supabase is external PostgreSQL; no local database container is required.
+- The customer can cancel in `REQUESTED`, `ACCEPTED`, or `DRIVER_ARRIVING`.
+
+## Known limitations
+
+- No real map, geocoding, or live driver location.
+- No payment processing, notifications, OTP, or WebSocket updates.
+- Customer status updates use polling every 10 seconds.
+- No pagination or server-side table pagination.
+- JWT logout is local-only; tokens are not revoked.
+- Runtime frontend auth is browser-local and not server-side session validation.
+- Docker Compose uses localhost API URLs for browser requests.
+
+## Incomplete features
+
+No assignment core features are intentionally incomplete. Optional features listed in the assignment are not implemented.
+
+## Presentation notes
+
+Key technical decisions:
+
+1. Prisma migrations are the source of truth for the PostgreSQL schema.
+2. Express route guards enforce roles server-side.
+3. Conditional database updates prevent concurrent duplicate acceptance.
+4. Status changes and history writes occur in transactions.
+5. Customer and driver screens use clear loading, empty, error, and success states.
+
+For the presentation, demonstrate login with each seeded account, customer booking/cancellation, driver acceptance/lifecycle update, and admin filtering/revenue.
