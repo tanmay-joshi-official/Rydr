@@ -2,8 +2,9 @@ import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
 export const metadata = {
-  title: "Rydr",
-  description: "Mini fleet booking and tracking platform",
+  title: "Rydr — Fleet booking, clearly under control",
+  description:
+    "Book rides, follow every status update, and manage fleet operations in one calm, reliable platform.",
 };
 
 export default function RootLayout({ children }) {
