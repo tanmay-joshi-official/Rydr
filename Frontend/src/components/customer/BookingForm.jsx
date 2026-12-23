@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ApiError, apiRequest } from "@/lib/api";
+import { Icon } from "@/components/ui";
 
 function createIdempotencyKey() {
   if (globalThis.crypto?.randomUUID) {
@@ -79,53 +80,34 @@ export function BookingForm({ token, onCreated }) {
   }
 
   return (
-    <section className="booking-form-card">
-      <div>
-        <span className="eyebrow">New booking</span>
-        <h2>Request a ride</h2>
+    <section className="booking-form-card premium-panel">
+      <div className="panel-heading">
+        <div><span className="eyebrow">New booking</span><h2>Request a ride</h2></div>
+        <span className="form-icon"><Icon name="ride" /></span>
       </div>
       <form onSubmit={handleSubmit} noValidate>
-        <label htmlFor="pickup">Pickup location</label>
-        <input
-          id="pickup"
-          value={pickup}
-          onChange={(event) => setPickup(event.target.value)}
-          placeholder="Enter pickup address"
-          required
-        />
-
-        <label htmlFor="destination">Destination</label>
-        <input
-          id="destination"
-          value={destination}
-          onChange={(event) => setDestination(event.target.value)}
-          placeholder="Enter destination"
-          required
-        />
-
-        <label htmlFor="requestedAt">Requested pickup date and time</label>
-        <input
-          id="requestedAt"
-          type="datetime-local"
-          value={requestedAt}
-          onChange={(event) => setRequestedAt(event.target.value)}
-          required
-        />
-
-        <label htmlFor="notes">Notes (optional)</label>
-        <textarea
-          id="notes"
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          rows={3}
-          maxLength={500}
-          placeholder="Add pickup instructions"
-        />
+        <div className="route-fields">
+          <div className="route-marker pickup"><i /></div>
+          <div className="field">
+            <label htmlFor="pickup">Pickup location</label>
+            <div className="input-wrap"><Icon name="pin" size={18} /><input id="pickup" value={pickup} onChange={(event) => setPickup(event.target.value)} placeholder="Enter pickup address" required /></div>
+          </div>
+          <div className="route-connector" />
+          <div className="route-marker destination"><i /></div>
+          <div className="field">
+            <label htmlFor="destination">Destination</label>
+            <div className="input-wrap"><Icon name="route" size={18} /><input id="destination" value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="Where are you going?" required /></div>
+          </div>
+        </div>
+        <div className="form-row">
+          <div className="field"><label htmlFor="requestedAt">Pickup date & time</label><div className="input-wrap"><Icon name="calendar" size={18} /><input id="requestedAt" type="datetime-local" value={requestedAt} onChange={(event) => setRequestedAt(event.target.value)} required /></div></div>
+          <div className="field"><label htmlFor="notes">Notes <span>Optional</span></label><textarea id="notes" value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} maxLength={500} placeholder="Pickup instructions or details" /></div>
+        </div>
 
         {error && <div className="form-error" role="alert">{error}</div>}
 
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Creating booking…" : "Create booking"}
+        <button className="primary-button" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Creating booking…" : "Request ride"} <Icon name="arrow" size={18} />
         </button>
       </form>
     </section>

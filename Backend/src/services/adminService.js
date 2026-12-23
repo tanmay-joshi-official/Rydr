@@ -33,7 +33,13 @@ function buildRideWhere(query) {
 export async function getAdminDashboard(query) {
   const where = buildRideWhere(query);
 
-  const [rides, filterOptions] = await Promise.all([
+  const [allRides, filteredRides, filterOptions] = await Promise.all([
+    prisma.ride.findMany({
+      select: {
+        status: true,
+        estimatedFare: true,
+      },
+    }),
     prisma.ride.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -77,11 +83,11 @@ export async function getAdminDashboard(query) {
   ]);
 
   const [drivers, customers] = filterOptions;
-  const metrics = calculateAdminMetrics(rides);
+  const metrics = calculateAdminMetrics(allRides);
 
   return {
     metrics,
-    rides: rides.map(serializeRide),
+    rides: filteredRides.map(serializeRide),
     filterOptions: {
       drivers,
       customers,

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, apiRequest } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import Link from "next/link";
+import { Icon, StatusBadge, LoadingState, EmptyState, Alert } from "@/components/ui";
 
 function formatStatus(status) {
   return status
@@ -94,15 +96,12 @@ export function BookingDetail({ rideId }) {
   }
 
   if (isLoading) {
-    return <div className="content-state">Loading booking details…</div>;
+    return <LoadingState label="Loading booking details…" />;
   }
 
   if (!ride) {
     return (
-      <div className="content-state error-state" role="alert">
-        <p>{error || "This booking could not be found."}</p>
-        <button type="button" onClick={() => loadRide()}>Try again</button>
-      </div>
+      <Alert type="error">{error || "This booking could not be found."}<button type="button" onClick={() => loadRide()}>Try again</button></Alert>
     );
   }
 
@@ -110,58 +109,34 @@ export function BookingDetail({ rideId }) {
 
   return (
     <div className="booking-detail">
-      <header className="detail-header">
-        <div>
+      <Link className="back-link" href="/customer"><Icon name="arrow" size={16} /> Back to my rides</Link>
+      <header className="detail-hero">
+        <div className="detail-title">
           <span className="eyebrow">Booking #{ride.id.slice(0, 8)}</span>
-          <h1>{ride.pickup} → {ride.destination}</h1>
+          <h1>{ride.pickup} <span>to</span> {ride.destination}</h1>
+          <p>Requested for {formatDate(ride.requestedAt)}</p>
         </div>
-        <span className={`status-badge status-${ride.status.toLowerCase()}`}>
-          {formatStatus(ride.status)}
-        </span>
+        <StatusBadge status={ride.status} />
       </header>
 
-      {error && <div className="form-error" role="alert">{error}</div>}
+      {error && <Alert type="error">{error}</Alert>}
 
-      <section className="detail-grid">
-        <div>
-          <span>Pickup</span>
-          <strong>{ride.pickup}</strong>
-        </div>
-        <div>
-          <span>Destination</span>
-          <strong>{ride.destination}</strong>
-        </div>
-        <div>
-          <span>Requested pickup</span>
-          <strong>{formatDate(ride.requestedAt)}</strong>
-        </div>
-        <div>
-          <span>Estimated fare</span>
-          <strong>{formatFare(ride.estimatedFare)}</strong>
-        </div>
-        <div>
-          <span>Assigned driver</span>
-          <strong>{ride.driver?.name ?? "Not assigned yet"}</strong>
-        </div>
-        <div>
-          <span>Notes</span>
-          <strong>{ride.notes || "No notes"}</strong>
-        </div>
-      </section>
-
-      {canCancel && (
-        <button
-          className="cancel-button"
-          type="button"
-          onClick={cancelRide}
-          disabled={isCancelling}
-        >
-          {isCancelling ? "Cancelling…" : "Cancel booking"}
-        </button>
-      )}
-
-      <section className="history-section">
-        <h2>Ride status history</h2>
+      <div className="detail-layout">
+        <section className="detail-main">
+          <div className="route-preview">
+            <div className="route-preview-line"><i /><b /><i /></div>
+            <div><span>Pickup</span><strong>{ride.pickup}</strong><span>Destination</span><strong>{ride.destination}</strong></div>
+          </div>
+          <div className="detail-facts">
+            <div><Icon name="clock" /><span>Pickup time</span><strong>{formatDate(ride.requestedAt)}</strong></div>
+            <div><Icon name="ride" /><span>Estimated fare</span><strong>{formatFare(ride.estimatedFare)}</strong></div>
+            <div><Icon name="driver" /><span>Assigned driver</span><strong>{ride.driver?.name ?? "Matching in progress"}</strong></div>
+          </div>
+          {ride.notes && <div className="detail-note"><span>Ride notes</span><p>{ride.notes}</p></div>}
+          {canCancel && <button className="danger-button" type="button" onClick={cancelRide} disabled={isCancelling}>{isCancelling ? "Cancelling…" : "Cancel this booking"}</button>}
+        </section>
+        <aside className="history-panel">
+          <div className="panel-heading"><div><span className="eyebrow">Live timeline</span><h2>Ride status history</h2></div><span className="live-dot"><i /> Live</span></div>
         {ride.statusHistory?.length ? (
           <ol className="history-list">
             {ride.statusHistory.map((entry) => (
@@ -179,9 +154,10 @@ export function BookingDetail({ rideId }) {
             ))}
           </ol>
         ) : (
-          <div className="content-state">No status changes recorded.</div>
+          <EmptyState icon="clock" title="No status changes" description="Status updates will appear here." />
         )}
-      </section>
+        </aside>
+      </div>
     </div>
   );
 }

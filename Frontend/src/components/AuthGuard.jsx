@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { LoadingState } from "@/components/ui";
 
 export function AuthGuard({ allowedRoles, children }) {
   const router = useRouter();
@@ -19,9 +20,9 @@ export function AuthGuard({ allowedRoles, children }) {
     }
   }, [auth, isLoading, allowedRoles, router]);
 
-  if (isLoading) return <div className="page-state">Loading your workspace…</div>;
+  if (isLoading) return <div className="page-state"><LoadingState label="Loading your workspace…" /></div>;
   if (!auth || !allowedRoles.includes(auth.user.role)) {
-    return <div className="page-state">Checking access…</div>;
+    return <div className="page-state"><LoadingState label="Checking access…" /></div>;
   }
 
   return children;

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Role } from "@prisma/client";
 import { AppError } from "../src/utils/errors.js";
 import { requireRole } from "../src/middleware/auth.js";
+import { verifyAccessToken } from "../src/utils/auth.js";
 import { createRide, acceptRide } from "../src/services/rideService.js";
 
 test("customer booking creation writes a ride and initial history", async () => {
@@ -90,5 +91,12 @@ test("duplicate acceptance is rejected by conditional assignment", async () => {
       error instanceof AppError &&
       error.code === "RIDE_ALREADY_ACCEPTED" &&
       error.statusCode === 409,
+  );
+});
+
+test("invalid authentication tokens are rejected", () => {
+  assert.throws(
+    () => verifyAccessToken("not-a-valid-jwt"),
+    /jwt malformed|invalid/i,
   );
 });

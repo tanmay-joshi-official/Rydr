@@ -1,6 +1,6 @@
 # Rydr - Mini Fleet Booking and Tracking Platform
 
-Rydr is a full-stack mini fleet platform built for the assignment core scope. Customers create and track ride requests, drivers accept and advance rides, and administrators monitor filtered operational data.
+Rydr is a full-stack mini fleet platform. Customers create and track ride requests, drivers accept and advance rides, and administrators monitor filtered operational data.
 
 ## Technology stack
 
@@ -202,6 +202,8 @@ Response:
 - `GET /api/rides/:id`: get an owned booking, assigned driver, and status history.
 - `POST /api/rides/:id/cancel`: cancel before the ride starts.
 
+Successful create/list/detail responses use `{ "ride": {...} }` or `{ "rides": [...] }`. Ride objects include `id`, `customerId`, `driverId`, `pickup`, `destination`, `notes`, `estimatedDistance`, `estimatedFare`, `status`, `requestedAt`, `createdAt`, `updatedAt`, and optional `driver`/`statusHistory`.
+
 ### Driver APIs
 
 - `GET /api/rides/available`: list `REQUESTED` rides.
@@ -209,10 +211,34 @@ Response:
 - `GET /api/rides/assigned`: list assigned rides.
 - `PATCH /api/rides/:id/status`: body `{ "status": "DRIVER_ARRIVING" | "STARTED" | "COMPLETED" }`.
 
+Accept and status responses use `{ "ride": {...} }`. Available and assigned list responses use `{ "rides": [...] }`.
+
 ### Admin APIs
 
 - `GET /api/admin/metrics`: metrics and filtered rides.
 - Optional query parameters: `status`, `driverId`, `customerId`, `date` (`YYYY-MM-DD`).
+
+The response shape is:
+
+```json
+{
+  "metrics": {
+    "totalRides": 0,
+    "requestedRides": 0,
+    "activeRides": 0,
+    "completedRides": 0,
+    "cancelledRides": 0,
+    "completedRevenue": 0
+  },
+  "rides": [],
+  "filterOptions": {
+    "drivers": [],
+    "customers": []
+  }
+}
+```
+
+Metrics are global. The `rides` array reflects the requested filters.
 
 ### Error responses
 
@@ -273,19 +299,3 @@ Duplicate acceptance is prevented by a conditional transaction update requiring 
 - JWT logout is local-only; tokens are not revoked.
 - Runtime frontend auth is browser-local and not server-side session validation.
 - Docker Compose uses localhost API URLs for browser requests.
-
-## Incomplete features
-
-No assignment core features are intentionally incomplete. Optional features listed in the assignment are not implemented.
-
-## Presentation notes
-
-Key technical decisions:
-
-1. Prisma migrations are the source of truth for the PostgreSQL schema.
-2. Express route guards enforce roles server-side.
-3. Conditional database updates prevent concurrent duplicate acceptance.
-4. Status changes and history writes occur in transactions.
-5. Customer and driver screens use clear loading, empty, error, and success states.
-
-For the presentation, demonstrate login with each seeded account, customer booking/cancellation, driver acceptance/lifecycle update, and admin filtering/revenue.
