@@ -23,3 +23,4 @@ The frontend expects the backend at `NEXT_PUBLIC_API_URL` (default `http://local
 - `/driver` shows available requested rides and assigned rides.
 - Drivers can accept one available ride and advance it through `DRIVER_ARRIVING`, `STARTED`, and `COMPLETED`.
 - Driver actions display loading, success, error, and empty states.
+- `/admin` shows summary cards, status/driver/customer/date filters, a bookings table, and expandable booking/driver details.

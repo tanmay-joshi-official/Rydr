@@ -2,13 +2,13 @@
 
 import { AuthGuard } from "@/components/AuthGuard";
 import { DashboardShell } from "@/components/DashboardShell";
-import { RolePage } from "@/components/RolePage";
+import { AdminDashboard } from "@/components/admin/AdminDashboard";
 
 export default function AdminPage() {
   return (
     <AuthGuard allowedRoles={["ADMIN"]}>
       <DashboardShell>
-        <RolePage role="ADMIN" />
+        <AdminDashboard />
       </DashboardShell>
     </AuthGuard>
   );

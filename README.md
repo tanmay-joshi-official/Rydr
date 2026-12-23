@@ -39,6 +39,6 @@ PostgreSQL on Supabase
 4. Start the backend with `npm run dev`.
 5. In `Frontend/`, copy `.env.example` to `.env.local`, run `npm install`, and run `npm run dev`.
 
-## Customer and driver flow scope
+## Customer, driver, and admin flow scope
 
-This phase includes customer booking creation, my-bookings list, booking detail, customer ownership checks, pre-start cancellation, status history, safe duplicate-submit handling, driver available/assigned ride lists, atomic ride acceptance, and lifecycle-only status updates. Admin metrics remain for later phases.
+This phase includes customer booking creation, my-bookings list, booking detail, customer ownership checks, pre-start cancellation, status history, safe duplicate-submit handling, driver available/assigned ride lists, atomic ride acceptance, lifecycle-only status updates, admin metrics, booking filters, and an admin dashboard table.

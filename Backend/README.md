@@ -73,6 +73,19 @@ All endpoints require `Authorization: Bearer <jwt>` and a `DRIVER` role.
 
 Acceptance uses a conditional `updateMany` so concurrent drivers can only assign one ride. Status updates are also conditional on the current status and assigned driver. Every successful change writes a history record.
 
+### Admin metrics endpoint
+
+`GET /api/admin/metrics` requires `Authorization: Bearer <jwt>` and an `ADMIN` role.
+
+Optional query parameters:
+
+- `status`: `REQUESTED`, `ACCEPTED`, `DRIVER_ARRIVING`, `STARTED`, `COMPLETED`, or `CANCELLED`
+- `driverId`: UUID of a driver
+- `customerId`: UUID of a customer
+- `date`: booking creation date in `YYYY-MM-DD` format
+
+The response contains filtered `metrics`, filtered `rides`, and `filterOptions` with available drivers and customers. Metrics include total rides, requested rides, active rides, completed rides, cancelled rides, and completed-ride revenue.
+
 ## Tests
 
-Run `npm test` for validation, fare, cancellation-rule, ownership, and lifecycle tests.
+Run `npm test` for validation, fare, cancellation-rule, ownership, lifecycle, and revenue tests.

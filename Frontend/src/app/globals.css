@@ -547,6 +547,171 @@ textarea {
   font-weight: 700;
 }
 
+.admin-workspace {
+  max-width: 1250px;
+  display: grid;
+  gap: 28px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.summary-card {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.summary-card span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.summary-card strong {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+
+.loading-card {
+  color: var(--muted);
+}
+
+.admin-panel {
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.filter-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-bottom: 24px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.filter-controls label {
+  align-self: end;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.filter-controls select,
+.filter-controls input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.filter-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.filter-actions button,
+.form-error button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filter-actions .secondary-button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.form-error button {
+  margin-left: 12px;
+  background: var(--danger);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-table th {
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.table-row {
+  cursor: pointer;
+}
+
+.table-row:hover {
+  background: #f7faf9;
+}
+
+.admin-table td > strong,
+.admin-table td > span {
+  display: block;
+}
+
+.table-secondary {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.detail-row td {
+  background: var(--soft);
+}
+
+.ride-detail-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ride-detail-summary div {
+  display: grid;
+  gap: 5px;
+}
+
+.ride-detail-summary span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.ride-detail-summary strong {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
 .booking-detail {
   max-width: 900px;
 }
@@ -645,6 +810,15 @@ textarea {
   .booking-list,
   .driver-ride-list,
   .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-controls,
+  .ride-detail-summary {
     grid-template-columns: 1fr;
   }
 
