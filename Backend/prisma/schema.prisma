@@ -45,8 +45,10 @@ model Ride {
   driverId         String?              @db.Uuid
   pickup           String
   destination      String
+  notes            String?
   estimatedDistance Decimal             @db.Decimal(10, 2)
   estimatedFare    Decimal              @db.Decimal(10, 2)
+  idempotencyKey   String?              @unique
   status           RideStatus           @default(REQUESTED)
   requestedAt      DateTime
   createdAt        DateTime             @default(now())

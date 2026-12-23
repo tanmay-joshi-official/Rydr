@@ -4,6 +4,24 @@ import { useState } from "react";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 
+const DEMO_ACCOUNTS = [
+  {
+    role: "Customer",
+    email: "customer@rydr.local",
+    password: "Customer123!",
+  },
+  {
+    role: "Driver",
+    email: "driver@rydr.local",
+    password: "Driver123!",
+  },
+  {
+    role: "Admin",
+    email: "admin@rydr.local",
+    password: "Admin123!",
+  },
+];
+
 export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
@@ -11,18 +29,12 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function signIn(accountEmail, accountPassword) {
     setError("");
-
-    if (!email || !password) {
-      setError("Enter both email and password.");
-      return;
-    }
-
     setIsSubmitting(true);
+
     try {
-      await login(email, password);
+      await login(accountEmail, accountPassword);
     } catch (caught) {
       setError(
         caught instanceof ApiError
@@ -32,6 +44,23 @@ export default function LoginPage() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    if (!email || !password) {
+      setError("Enter both email and password.");
+      return;
+    }
+
+    await signIn(email, password);
+  }
+
+  function handleDemoAccount(account) {
+    setEmail(account.email);
+    setPassword(account.password);
+    signIn(account.email, account.password);
   }
 
   return (
@@ -64,6 +93,34 @@ export default function LoginPage() {
             {isSubmitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
+
+        <div className="demo-accounts">
+          <div className="demo-accounts-heading">
+            <strong>Demo accounts</strong>
+            <span>Click an account to sign in instantly.</span>
+          </div>
+          <div className="demo-account-list">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                className="demo-account"
+                type="button"
+                key={account.role}
+                onClick={() => handleDemoAccount(account)}
+                disabled={isSubmitting}
+              >
+                <span className="demo-account-role">{account.role}</span>
+                <span className="demo-account-credential">
+                  <span>Email</span>
+                  <strong>{account.email}</strong>
+                </span>
+                <span className="demo-account-credential">
+                  <span>Password</span>
+                  <strong>{account.password}</strong>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
     </main>
   );

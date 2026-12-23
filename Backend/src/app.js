@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import { authRouter } from "./routes/authRoutes.js";
+import { rideRouter } from "./routes/rideRoutes.js";
 
 export const app = express();
 
@@ -16,5 +17,6 @@ app.get("/api/health", (_request, response) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/rides", rideRouter);
 app.use(notFound);
 app.use(errorHandler);

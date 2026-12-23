@@ -1,0 +1,204 @@
+import { Prisma } from "@prisma/client";
+import { prisma } from "../config/database.js";
+import { AppError } from "../utils/errors.js";
+import {
+  calculateFare,
+  canCancelRide,
+  estimateDistance,
+  isRideOwnedByCustomer,
+} from "../utils/rideRules.js";
+
+function serializeRide(ride) {
+  return {
+    ...ride,
+    estimatedDistance: ride.estimatedDistance?.toString(),
+    estimatedFare: ride.estimatedFare?.toString(),
+  };
+}
+
+async function findRideForCustomer(id, customerId) {
+  const ride = await prisma.ride.findUnique({
+    where: { id },
+    include: {
+      driver: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+      statusHistory: {
+        orderBy: { timestamp: "asc" },
+        include: {
+          changedBy: {
+            select: {
+              id: true,
+              name: true,
+              role: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!isRideOwnedByCustomer(ride, customerId)) {
+    throw new AppError(404, "RIDE_NOT_FOUND", "The requested booking was not found");
+  }
+
+  return ride;
+}
+
+export async function createRide(customerId, input, idempotencyKey) {
+  if (idempotencyKey) {
+    const existing = await prisma.ride.findUnique({
+      where: { idempotencyKey },
+    });
+
+    if (existing) {
+      if (!isRideOwnedByCustomer(existing, customerId)) {
+        throw new AppError(409, "IDEMPOTENCY_CONFLICT", "The idempotency key is already in use");
+      }
+      return serializeRide(existing);
+    }
+  }
+
+  const distance = estimateDistance(input.pickup, input.destination);
+  const fare = calculateFare(distance);
+
+  try {
+    const ride = await prisma.$transaction(async (transaction) => {
+      const createdRide = await transaction.ride.create({
+        data: {
+          customerId,
+          pickup: input.pickup,
+          destination: input.destination,
+          requestedAt: input.requestedAt,
+          notes: input.notes,
+          estimatedDistance: distance,
+          estimatedFare: fare,
+          idempotencyKey,
+          status: "REQUESTED",
+        },
+      });
+
+      await transaction.rideStatusHistory.create({
+        data: {
+          rideId: createdRide.id,
+          previousStatus: null,
+          newStatus: "REQUESTED",
+          changedById: customerId,
+        },
+      });
+
+      return createdRide;
+    });
+
+    return serializeRide(ride);
+  } catch (error) {
+    if (
+      idempotencyKey &&
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const existing = await prisma.ride.findUnique({
+        where: { idempotencyKey },
+      });
+
+      if (existing && isRideOwnedByCustomer(existing, customerId)) {
+        return serializeRide(existing);
+      }
+    }
+
+    throw error;
+  }
+}
+
+export async function listCustomerRides(customerId) {
+  const rides = await prisma.ride.findMany({
+    where: { customerId },
+    orderBy: { createdAt: "desc" },
+    include: {
+      driver: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+  });
+
+  return rides.map(serializeRide);
+}
+
+export async function getCustomerRide(id, customerId) {
+  const ride = await findRideForCustomer(id, customerId);
+  return serializeRide(ride);
+}
+
+export async function cancelCustomerRide(id, customerId) {
+  const ride = await findRideForCustomer(id, customerId);
+
+  if (!canCancelRide(ride.status)) {
+    throw new AppError(
+      409,
+      "RIDE_CANNOT_BE_CANCELLED",
+      "This booking can no longer be cancelled",
+    );
+  }
+
+  const cancelledRide = await prisma.$transaction(async (transaction) => {
+    const updated = await transaction.ride.updateMany({
+      where: {
+        id,
+        customerId,
+        status: { in: ["REQUESTED", "ACCEPTED", "DRIVER_ARRIVING"] },
+      },
+      data: { status: "CANCELLED" },
+    });
+
+    if (updated.count !== 1) {
+      throw new AppError(
+        409,
+        "RIDE_CANNOT_BE_CANCELLED",
+        "This booking changed before it could be cancelled",
+      );
+    }
+
+    await transaction.rideStatusHistory.create({
+      data: {
+        rideId: id,
+        previousStatus: ride.status,
+        newStatus: "CANCELLED",
+        changedById: customerId,
+      },
+    });
+
+    return transaction.ride.findUnique({
+      where: { id },
+      include: {
+        driver: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        statusHistory: {
+          orderBy: { timestamp: "asc" },
+          include: {
+            changedBy: {
+              select: {
+                id: true,
+                name: true,
+                role: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  });
+
+  return serializeRide(cancelledRide);
+}

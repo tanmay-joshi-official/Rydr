@@ -34,11 +34,11 @@ PostgreSQL on Supabase
 ## Local setup
 
 1. Create a Supabase PostgreSQL database.
-2. In `Backend/`, copy `.env.example` to `.env`, set `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGIN`.
+2. In `Backend/`, copy `.env.example` to `.env`, set `DATABASE_URL`, `DIRECT_DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGIN`.
 3. Run `npm install`, `npm run prisma:generate`, `npm run prisma:deploy`, and `npm run prisma:seed`.
 4. Start the backend with `npm run dev`.
 5. In `Frontend/`, copy `.env.example` to `.env.local`, run `npm install`, and run `npm run dev`.
 
-## Foundation scope
+## Customer flow scope
 
-This phase includes the database foundation, JWT login API, role guards, validation, centralized errors, seed users, frontend auth flow, route protection, and role-aware shell. Ride creation, acceptance, status transitions, and admin metrics remain for later phases.
+This phase includes customer booking creation, my-bookings list, booking detail, customer ownership checks, pre-start cancellation, status history, and safe duplicate-submit handling. Driver acceptance/status updates and admin metrics remain for later phases.

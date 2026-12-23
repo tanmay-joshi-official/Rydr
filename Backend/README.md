@@ -13,7 +13,7 @@ Node.js/Express API with Prisma and PostgreSQL on Supabase.
 
 `DATABASE_URL` can use Supabase's transaction pooler on port 6543. `DIRECT_DATABASE_URL` should use the session pooler on port 5432 so Prisma migrations do not hang.
 
-The foundation currently exposes `GET /api/health` and `POST /api/auth/login`.
+The API exposes health, login, and customer-only booking endpoints.
 
 ## Seed accounts
 
@@ -49,4 +49,19 @@ Response:
 }
 ```
 
-Errors use a centralized `{ "error": { "code", "message", "details" } }` shape. Invalid credentials return `401`, validation errors return `400`, and unknown routes return `404`.
+Errors use a centralized `{ "error": { "code", "message", "details" } }` shape. Invalid credentials return `401`, validation errors return `400`, forbidden roles return `403`, missing bookings return `404`, and invalid cancellation or idempotency conflicts return `409`.
+
+### Customer booking endpoints
+
+All endpoints require `Authorization: Bearer <jwt>` and a `CUSTOMER` role.
+
+- `POST /api/rides` creates a booking. Request body: `pickup`, `destination`, ISO `requestedAt`, and optional `notes`. Send an `Idempotency-Key` header to make retries return the original booking.
+- `GET /api/rides` lists the signed-in customer's bookings.
+- `GET /api/rides/:id` returns one owned booking with assigned driver and status history.
+- `POST /api/rides/:id/cancel` cancels a booking in `REQUESTED`, `ACCEPTED`, or `DRIVER_ARRIVING`.
+
+The backend generates the UUID booking ID, creation timestamp, initial `REQUESTED` status, mock estimated distance, and fare (`50 + distance * 12`). It writes an initial history record and records cancellation as a status change.
+
+## Tests
+
+Run `npm test` for validation, fare, cancellation-rule, and ownership tests.

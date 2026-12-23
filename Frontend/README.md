@@ -1,4 +1,4 @@
-# Rydr Frontend Foundation
+# Rydr Frontend Customer Flow
 
 Next.js App Router frontend with shared authentication context, API client, route guards, and role-aware customer, driver, and admin shells.
 
@@ -10,10 +10,13 @@ Next.js App Router frontend with shared authentication context, API client, rout
 
 The frontend expects the backend at `NEXT_PUBLIC_API_URL` (default `http://localhost:4000/api`).
 
-## Foundation behavior
+## Customer behavior
 
 - `/login` authenticates with the backend.
 - `/dashboard` redirects to the signed-in user's role home.
 - `/customer`, `/driver`, and `/admin` are protected by role guards.
 - Authentication persists in browser local storage for this foundation phase.
-- The role pages are intentionally placeholders; booking and tracking features are not implemented yet.
+- `/customer` provides the booking form and current customer's booking list.
+- `/customer/rides/:id` shows current status, assigned driver, fare, details, status history, and cancellation controls.
+- The detail page polls every 10 seconds until a ride is completed or cancelled.
+- Duplicate form submits are blocked in the UI, and retries reuse an idempotency key.

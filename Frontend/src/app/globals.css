@@ -29,7 +29,8 @@ a {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -44,7 +45,7 @@ input {
 }
 
 .login-card {
-  width: min(100%, 430px);
+  width: min(100%, 560px);
   padding: 40px;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -117,6 +118,68 @@ input {
 .login-card button:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+.demo-accounts {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.demo-accounts-heading {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.demo-accounts-heading span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.demo-account-list {
+  display: grid;
+  gap: 10px;
+}
+
+.login-card .demo-account {
+  display: grid;
+  grid-template-columns: 80px 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  text-align: left;
+}
+
+.login-card .demo-account:hover {
+  border-color: var(--accent);
+  background: #edf6f3;
+}
+
+.demo-account-role {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.demo-account-credential {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.demo-account-credential span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+.demo-account-credential strong {
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
 }
 
 .form-error {
@@ -194,6 +257,257 @@ input {
   color: var(--muted);
 }
 
+.customer-workspace {
+  max-width: 1100px;
+  display: grid;
+  gap: 28px;
+}
+
+.page-heading h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.page-heading p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.booking-form-card,
+.booking-detail,
+.bookings-section {
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.booking-form-card h2,
+.bookings-section h2,
+.history-section h2 {
+  margin: 8px 0 22px;
+  font-size: 1.45rem;
+}
+
+.booking-form-card form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.booking-form-card label {
+  align-self: end;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.booking-form-card input,
+.booking-form-card textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  resize: vertical;
+}
+
+.booking-form-card input:focus,
+.booking-form-card textarea:focus {
+  border-color: var(--accent);
+  outline: 3px solid rgba(0, 107, 87, 0.12);
+}
+
+.booking-form-card button,
+.content-state button,
+.cancel-button {
+  justify-self: start;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.booking-form-card button:disabled,
+.cancel-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.booking-form-card .form-error,
+.booking-form-card button {
+  grid-column: 1 / -1;
+}
+
+.booking-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.booking-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfcfd;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.booking-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.booking-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.booking-id {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-family: monospace;
+}
+
+.status-badge {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e8f2ef;
+  color: var(--accent-dark);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.status-cancelled {
+  background: #fff0ee;
+  color: var(--danger);
+}
+
+.status-completed {
+  background: #e8eef7;
+  color: #284b75;
+}
+
+.booking-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+}
+
+.booking-card dt,
+.detail-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.booking-card dd {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+
+.card-link {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.content-state {
+  padding: 32px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.content-state p {
+  margin: 6px 0 16px;
+}
+
+.error-state {
+  border-color: #f3bbb5;
+  background: #fff8f7;
+  color: var(--danger);
+}
+
+.booking-detail {
+  max-width: 900px;
+}
+
+.detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.detail-header h1 {
+  margin: 10px 0 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-grid strong {
+  display: block;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.cancel-button {
+  margin-top: 22px;
+  background: var(--danger);
+}
+
+.history-section {
+  margin-top: 36px;
+}
+
+.history-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.history-list div {
+  display: grid;
+  gap: 4px;
+}
+
+.history-list span,
+.history-list time {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 @media (max-width: 720px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -216,5 +530,21 @@ input {
   .user-card button {
     grid-row: span 2;
     margin: 0;
+  }
+
+  .booking-form-card form,
+  .booking-list,
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-header,
+  .history-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .login-card .demo-account {
+    grid-template-columns: 1fr;
   }
 }
