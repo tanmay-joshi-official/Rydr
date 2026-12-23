@@ -1,5 +1,8 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { z } from "zod";
+
+dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env" });
 
 const envSchema = z.object({
   DATABASE_URL: z.string().url(),

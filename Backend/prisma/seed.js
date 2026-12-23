@@ -1,6 +1,9 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import { PrismaClient, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
+
+dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env" });
 
 const prisma = new PrismaClient();
 

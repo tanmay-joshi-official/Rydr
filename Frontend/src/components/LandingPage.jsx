@@ -163,33 +163,23 @@ export function LandingPage() {
           </div>
 
           <div className="hero-preview" data-reveal aria-label="Rydr booking product preview">
-            <div className="preview-toolbar">
-              <div className="preview-brand"><span className="brand-mark"><Icon name="route" size={17} /></span><strong>Rydr</strong></div>
-              <span className="preview-live"><i /> Live</span>
+            <div className="minimal-preview-top">
+              <span><i /> Rydr live operations</span>
+              <b>All systems normal</b>
             </div>
-            <div className="preview-layout">
-              <aside className="preview-sidebar">
-                <span className="active"><Icon name="calendar" size={17} /></span>
-                <span><Icon name="ride" size={17} /></span>
-                <span><Icon name="chart" size={17} /></span>
-              </aside>
-              <div className="preview-main">
-                <div className="preview-heading"><div><small>Good morning</small><strong>Plan your ride</strong></div><span>Customer</span></div>
-                <div className="preview-route-card">
-                  <div className="preview-route-title"><span>New ride request</span><b>Estimated ₹ 248</b></div>
-                  <div className="preview-route">
-                    <div><i /><span>Central Station</span></div>
-                    <b />
-                    <div><i /><span>Airport Terminal 2</span></div>
-                  </div>
-                  <div className="preview-fields"><span><Icon name="calendar" size={14} /> Today, 10:30 AM</span><span>2 passengers</span></div>
-                  <button type="button">Request ride <Icon name="arrow" size={15} /></button>
-                </div>
-                <div className="preview-status">
-                  <div><span className="preview-status-icon"><Icon name="check" size={15} /></span><div><strong>Ride requested</strong><small>Waiting for a driver</small></div></div>
-                  <span>Just now</span>
-                </div>
+            <div className="minimal-route">
+              <div className="minimal-route-line"><i /><b /><i /></div>
+              <div className="minimal-route-copy">
+                <span>Pickup</span>
+                <strong>Central Station</strong>
+                <span>Destination</span>
+                <strong>Airport Terminal 2</strong>
               </div>
+            </div>
+            <div className="minimal-preview-bottom">
+              <div><span>Ride status</span><strong>Driver arriving</strong></div>
+              <div className="minimal-status-dots"><i /><i /><i /><i /></div>
+              <div className="minimal-driver"><span>D</span><div><strong>Assigned driver</strong><small>On the way</small></div><b>Live</b></div>
             </div>
           </div>
         </section>
