@@ -4,12 +4,14 @@ Node.js/Express API with Prisma and PostgreSQL on Supabase.
 
 ## Setup
 
-1. Copy `.env.example` to `.env` and set the Supabase connection string and a JWT secret of at least 32 characters.
+1. Copy `.env.example` to `.env` and set `DATABASE_URL`, `DIRECT_DATABASE_URL`, and a JWT secret of at least 32 characters.
 2. Run `npm install`.
 3. Run `npm run prisma:generate`.
 4. Run `npm run prisma:deploy`.
 5. Run `npm run prisma:seed`.
 6. Run `npm run dev`.
+
+`DATABASE_URL` can use Supabase's transaction pooler on port 6543. `DIRECT_DATABASE_URL` should use the session pooler on port 5432 so Prisma migrations do not hang.
 
 The foundation currently exposes `GET /api/health` and `POST /api/auth/login`.
 
